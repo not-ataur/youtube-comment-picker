@@ -33,6 +33,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Filters
   const filterWinnersCount = document.getElementById('filter-winners-count');
+  const filterWinnersCustom = document.getElementById('filter-winners-custom');
+  const customWinnersContainer = document.getElementById('custom-winners-container');
   const filterUnique = document.getElementById('filter-unique');
   const filterReplies = document.getElementById('filter-replies');
   const filterExcludeCreator = document.getElementById('filter-exclude-creator');
@@ -539,6 +541,26 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Handle winners count dropdown change
+  filterWinnersCount.addEventListener('change', () => {
+    if (filterWinnersCount.value === 'custom') {
+      customWinnersContainer.classList.remove('hidden');
+    } else {
+      customWinnersContainer.classList.add('hidden');
+    }
+  });
+
+  // Handle custom input validation
+  filterWinnersCustom.addEventListener('input', () => {
+    let customVal = parseInt(filterWinnersCustom.value) || 1;
+    if (customVal < 1) {
+      filterWinnersCustom.value = 1;
+    } else if (state.comments.length > 0 && customVal > state.filteredComments.length) {
+      // Limit to eligible comments length
+      filterWinnersCustom.value = state.filteredComments.length;
+    }
+  });
+
   function resetRaffleState() {
     state.comments = [];
     state.filteredComments = [];
@@ -592,7 +614,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (state.filteredComments.length === 0 || state.isPicking) return;
     
     // Parse target winners count
-    state.targetWinnersCount = parseInt(filterWinnersCount.value) || 1;
+    const winnersSelection = filterWinnersCount.value;
+    if (winnersSelection === 'custom') {
+      let customVal = parseInt(filterWinnersCustom.value) || 1;
+      if (customVal < 1) customVal = 1;
+      
+      // Enforce condition: cannot exceed total eligible comments count
+      if (customVal > state.filteredComments.length) {
+        customVal = state.filteredComments.length;
+        filterWinnersCustom.value = customVal;
+        alert(`Winners count capped at ${customVal} (maximum eligible comments available).`);
+      }
+      state.targetWinnersCount = customVal;
+    } else {
+      state.targetWinnersCount = parseInt(winnersSelection) || 1;
+    }
+
     state.winnersList = [];
     state.currentWinnerRound = 1;
     

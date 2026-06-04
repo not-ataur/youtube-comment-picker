@@ -87,6 +87,7 @@
                     <option value="3">3 Winners</option>
                     <option value="5">5 Winners</option>
                     <option value="10">10 Winners</option>
+                    <option value="custom">Custom...</option>
                   </select>
                 </div>
               </div>
@@ -99,6 +100,16 @@
                   <option value="11000">Dramatic (11s)</option>
                 </select>
               </div>
+            </div>
+
+            <!-- Custom Winners Input Container -->
+            <div class="form-group hidden" id="custom-winners-container">
+              <label for="filter-winners-custom">Enter Winners Count</label>
+              <div class="input-with-icon">
+                <i data-lucide="hash" class="input-icon"></i>
+                <input type="number" id="filter-winners-custom" min="1" value="4" placeholder="Enter number of winners">
+              </div>
+              <p class="input-help">Cannot exceed total eligible comments count.</p>
             </div>
 
             <!-- Duplicates toggle -->
