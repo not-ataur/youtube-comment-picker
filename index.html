@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Random Comment Picker | Premium Giveaway Tool</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Ambient background elements -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-container">
+        <div class="logo-icon-wrapper">
+          <i data-lucide="youtube" class="logo-icon"></i>
+        </div>
+        <div class="logo-text">
+          <span class="logo-title">TubePicker Pro</span>
+          <span class="logo-subtitle">Premium Giveaway Raffle Tool</span>
+        </div>
+      </div>
+      
+      <!-- Status Badge -->
+      <div class="header-actions">
+        <div class="demo-badge-wrapper">
+          <span class="demo-status-dot active" id="app-status-dot"></span>
+          <span id="app-status-text">Ready</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-content">
+      <!-- Left column: Configuration and setup -->
+      <section class="control-panel">
+        <!-- Step 1: Input URL and load source -->
+        <div class="card glass-card fade-in">
+          <div class="card-header">
+            <div class="card-icon"><i data-lucide="link"></i></div>
+            <h3>1. Load YouTube Video</h3>
+          </div>
+          <div class="card-body">
+            <!-- API Key Input -->
+            <div class="form-group">
+              <label for="api-key">YouTube Data API Key</label>
+              <div class="input-with-icon">
+                <i data-lucide="key" class="input-icon"></i>
+                <input type="password" id="api-key" placeholder="Paste your API key here" autocomplete="off">
+                <button type="button" id="btn-toggle-key-visibility" class="input-action-btn" title="Toggle visibility">
+                  <i data-lucide="eye" id="eye-icon"></i>
+                </button>
+              </div>
+              <p class="input-help">Free API key from Google. Stored only in your browser localStorage.</p>
+            </div>
+
+            <!-- Video URL Input -->
+            <div class="form-group">
+              <label for="video-url">YouTube Video URL</label>
+              <div class="input-with-icon">
+                <i data-lucide="play-circle" class="input-icon"></i>
+                <input type="url" id="video-url" placeholder="https://www.youtube.com/watch?v=..." required>
+              </div>
+              <p class="input-help">Paste a YouTube video or Shorts link. Leave empty for demo.</p>
+            </div>
+
+            <!-- Load Button -->
+            <button id="btn-load-comments" class="btn btn-primary btn-block">
+              <i data-lucide="download-cloud"></i>
+              <span>Load Video & Comments</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Picking Rules / Filters -->
+        <div class="card glass-card fade-in delay-1">
+          <div class="card-header">
+            <div class="card-icon"><i data-lucide="sliders"></i></div>
+            <h3>2. Raffle & Filtering Rules</h3>
+          </div>
+          <div class="card-body">
+            <!-- Winners Count Row -->
+            <div class="form-row">
+              <div class="form-group col">
+                <label for="filter-winners-count">Number of Winners</label>
+                <div class="input-with-icon">
+                  <i data-lucide="trophy" class="input-icon-small" style="color: var(--warning)"></i>
+                  <select id="filter-winners-count" class="custom-select" style="padding-left: 32px; width: 100%;">
+                    <option value="1" selected>1 Winner</option>
+                    <option value="2">2 Winners</option>
+                    <option value="3">3 Winners</option>
+                    <option value="5">5 Winners</option>
+                    <option value="10">10 Winners</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="form-group col">
+                <label for="picker-duration">Animation Speed</label>
+                <select id="picker-duration" class="custom-select">
+                  <option value="4000">Fast (4s)</option>
+                  <option value="7000" selected>Normal (7s)</option>
+                  <option value="11000">Dramatic (11s)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Duplicates toggle -->
+            <div class="switch-item">
+              <div class="switch-label">
+                <h4>Unique Users Only</h4>
+                <p>Ignore multiple comments from the same person</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="filter-unique" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Replies toggle -->
+            <div class="switch-item" id="replies-switch-container">
+              <div class="switch-label">
+                <h4>Include Replies</h4>
+                <p>Scan reply threads under top-level comments</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="filter-replies">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Exclude Creator toggle -->
+            <div class="switch-item">
+              <div class="switch-label">
+                <h4>Exclude Creator</h4>
+                <p>Ignore comments from the video uploader</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="filter-exclude-creator" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Min likes filter -->
+            <div class="form-group" id="likes-filter-container">
+              <label for="filter-min-likes">Minimum Likes</label>
+              <div class="input-with-icon">
+                <i data-lucide="thumbs-up" class="input-icon"></i>
+                <input type="number" id="filter-min-likes" min="0" value="0">
+              </div>
+            </div>
+
+            <!-- Keyword search filter -->
+            <div class="form-group">
+              <label for="filter-keyword">Must Contain Text (Keyword / #Hashtag)</label>
+              <div class="input-with-icon">
+                <i data-lucide="search" class="input-icon"></i>
+                <input type="text" id="filter-keyword" placeholder="e.g. giveaway, entry, #win (leave empty for all)">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right column: Viewer & Picker visualization -->
+      <section class="picker-panel">
+        <!-- Video Information Card (Visible after loading) -->
+        <div id="video-info-card" class="card glass-card video-card hidden">
+          <div class="video-info-layout">
+            <div class="video-thumbnail-wrapper">
+              <img id="video-thumb" src="" alt="Video Thumbnail">
+              <div id="video-duration-badge" class="duration-badge">00:00</div>
+            </div>
+            <div class="video-details">
+              <h2 id="video-title" class="video-title">Video Title</h2>
+              <p id="video-channel" class="video-channel">Channel Name</p>
+              <div class="video-stats">
+                <span class="stat-badge"><i data-lucide="eye" class="stat-icon"></i> <span id="video-views">0</span> views</span>
+                <span class="stat-badge"><i data-lucide="message-square" class="stat-icon"></i> <span id="video-comment-count">0</span> comments</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status & Stats Card -->
+        <div id="comments-status-card" class="card glass-card comments-status">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-val" id="stats-total">0</div>
+              <div class="stat-lbl">Fetched Comments</div>
+            </div>
+            <div class="stat-box accent">
+              <div class="stat-val" id="stats-eligible">0</div>
+              <div class="stat-lbl">Eligible Comments</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="stats-filtered">0</div>
+              <div class="stat-lbl">Filtered Out</div>
+            </div>
+          </div>
+          
+          <!-- Fetching Loading Indicator -->
+          <div id="loading-bar-container" class="loading-bar-container hidden">
+            <div class="loading-bar-header">
+              <span id="loading-status-text">Fetching comments from YouTube...</span>
+              <span id="loading-percentage">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="loading-progress-bar" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <p id="loading-subtext" class="loading-subtext">Page 1 fetched...</p>
+          </div>
+        </div>
+
+        <!-- The Picker Roulette Container -->
+        <div class="card glass-card picker-visualizer-card">
+          <div class="picker-visualizer-header">
+            <h3 id="raffle-header-text">Random Comment Raffle</h3>
+            <span class="status-indicator-badge" id="picker-status-badge">Ready to pick</span>
+          </div>
+
+          <!-- Roulette Scrolling Window -->
+          <div class="roulette-viewport">
+            <div class="roulette-center-line"></div>
+            <div id="roulette-container" class="roulette-track">
+              <!-- Animated blocks will be dynamically generated here -->
+              <div class="roulette-placeholder">
+                <i data-lucide="sparkles" class="pulsing-icon"></i>
+                <p>Load comments and click <strong>Pick a Winner</strong> to start the roulette!</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="picker-actions">
+            <button id="btn-pick-winner" class="btn btn-accent btn-lg btn-glow-neon" disabled>
+              <i data-lucide="crown"></i>
+              <span id="btn-pick-text">Pick a Winner!</span>
+            </button>
+            <button id="btn-reset" class="btn btn-ghost" disabled>
+              <i data-lucide="rotate-ccw"></i>
+              <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Winner Card Overlay (Single / Multi Winner Support) -->
+        <div id="winner-overlay" class="winner-overlay hidden">
+          <div class="winner-glow-backdrop"></div>
+          
+          <!-- Single Winner View -->
+          <div id="winner-card-single" class="winner-card glass-card">
+            <div class="winner-ribbon">
+              <i data-lucide="award"></i> Winner Selected
+            </div>
+            
+            <button id="btn-close-winner" class="winner-close-btn" title="Close Winner Screen">
+              <i data-lucide="x"></i>
+            </button>
+
+            <div class="winner-details-container">
+              <div class="winner-avatar-wrapper">
+                <img id="winner-avatar" src="" alt="Winner Avatar" class="winner-avatar">
+                <div class="winner-crown-badge">
+                  <i data-lucide="crown"></i>
+                </div>
+              </div>
+              
+              <h2 id="winner-name" class="winner-name">John Doe</h2>
+              <a id="winner-handle" class="winner-handle" href="#" target="_blank">@johndoe</a>
+
+              <div class="winner-comment-bubble">
+                <p id="winner-comment-text">"This is an amazing giveaway! Hope I win this, love the videos!"</p>
+              </div>
+
+              <div class="winner-meta">
+                <div class="winner-stat" id="winner-likes-stat">
+                  <i data-lucide="thumbs-up"></i>
+                  <span id="winner-likes">12</span> Likes
+                </div>
+                <div class="winner-stat">
+                  <i data-lucide="calendar"></i>
+                  <span id="winner-date">2 hours ago</span>
+                </div>
+              </div>
+
+              <div class="winner-actions-group">
+                <a id="winner-comment-link" class="btn btn-primary" href="#" target="_blank">
+                  <i data-lucide="external-link"></i> View on YouTube
+                </a>
+                <button id="btn-pick-another" class="btn btn-accent-outline">
+                  <i data-lucide="refresh-cw"></i> Spin Again
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Multiple Winners View -->
+          <div id="winner-card-multiple" class="winner-card glass-card max-w-lg hidden">
+            <div class="winner-ribbon">
+              <i data-lucide="trophy"></i> Giveaway Winners
+            </div>
+            
+            <button id="btn-close-winner-multi" class="winner-close-btn" title="Close Winners Screen">
+              <i data-lucide="x"></i>
+            </button>
+
+            <div class="winner-multi-container">
+              <h2 class="winner-name margin-bottom-md">List of Winners</h2>
+              
+              <div id="multiple-winners-list" class="winners-scroll-grid">
+                <!-- Dynamic grid of winner rows will be injected here -->
+              </div>
+
+              <div class="winner-actions-group margin-top-lg">
+                <button id="btn-multiple-winners-close" class="btn btn-primary btn-block">
+                  <i data-lucide="party-popper"></i> Dismiss & Celebrate
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>&copy; 2026 <a href="https://frpos.shop" target="_blank" class="footer-link">FRPOS.shop</a>. All rights reserved. Associated with <a href="https://labinitial.com" target="_blank" class="footer-link">Labinitial.com</a></p>
+      <p class="powered-by">Powered by <a href="https://frpos.shop" target="_blank" class="footer-link font-glow">FRPOS.shop</a></p>
+    </footer>
+  </div>
+
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Application JS Code -->
+  <script src="app.js"></script>
+</body>
+</html>
