@@ -1,12 +1,16 @@
-// TubePicker Pro - YouTube Comment Picker Logic v4
+// TubePicker Pro - YouTube Comment Picker Logic v5
 
 document.addEventListener('DOMContentLoaded', () => {
   // Lucide Icons initialization
   lucide.createIcons();
 
+  // ==========================================
+  // CONFIGURATION: Enter your YouTube API Key here
+  // ==========================================
+  const YOUTUBE_API_KEY = 'YOUR_API_KEY_HERE';
+
   // App State
   const state = {
-    apiKey: '',
     comments: [], // Combined pool of comments fetched
     filteredComments: [], // Matching search filters
     videoInfo: null,
@@ -22,9 +26,6 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // DOM Elements
-  const apiKeyInput = document.getElementById('api-key');
-  const btnToggleKeyVisibility = document.getElementById('btn-toggle-key-visibility');
-  const eyeIcon = document.getElementById('eye-icon');
   const videoUrlInput = document.getElementById('video-url');
   const btnLoadComments = document.getElementById('btn-load-comments');
   const appStatusText = document.getElementById('app-status-text');
@@ -90,30 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const multipleWinnersList = document.getElementById('multiple-winners-list');
   const btnMultipleWinnersClose = document.getElementById('btn-multiple-winners-close');
 
-  // --- 1. API KEY LOCAL STORAGE LIFECYCLE ---
-  const storedKey = localStorage.getItem('yt_comment_picker_api_key');
-  if (storedKey) {
-    state.apiKey = storedKey;
-    apiKeyInput.value = storedKey;
-  }
-
-  btnToggleKeyVisibility.addEventListener('click', () => {
-    if (apiKeyInput.type === 'password') {
-      apiKeyInput.type = 'text';
-      eyeIcon.setAttribute('data-lucide', 'eye-off');
-    } else {
-      apiKeyInput.type = 'password';
-      eyeIcon.setAttribute('data-lucide', 'eye');
-    }
-    lucide.createIcons();
-  });
-
-  apiKeyInput.addEventListener('input', (e) => {
-    state.apiKey = e.target.value.trim();
-    localStorage.setItem('yt_comment_picker_api_key', state.apiKey);
-  });
-
-  // --- 2. WEB AUDIO API SYNTHETIC TICK SOUND ---
+  // --- 1. WEB AUDIO API SYNTHETIC TICK SOUND ---
   function initAudio() {
     if (!state.audioCtx) {
       state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -184,7 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // --- 3. YOUTUBE URL PARSER ---
+  // --- 2. YOUTUBE URL PARSER ---
   function extractVideoId(url) {
     if (!url) return null;
     const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
@@ -199,23 +177,24 @@ document.addEventListener('DOMContentLoaded', () => {
     return (match && match[2].length === 11) ? match[2] : null;
   }
 
-  // --- 4. COMMENT TRIGGER ---
+  // --- 3. COMMENT TRIGGER ---
   btnLoadComments.addEventListener('click', async () => {
     const url = videoUrlInput.value.trim();
     let videoId = extractVideoId(url);
     
     const isDemo = !url;
-    if (isDemo) {
-      videoId = 'demo_mode_video';
-    } else {
+    if (!isDemo) {
       if (!videoId) {
         alert('Please enter a valid YouTube Video URL (e.g. https://www.youtube.com/watch?v=...)');
         return;
       }
-      if (!state.apiKey) {
-        alert('Please input a YouTube Data API Key to scan real comments.');
+      // Check if developer has configured the API key in app.js code
+      if (!YOUTUBE_API_KEY || YOUTUBE_API_KEY === 'YOUR_API_KEY_HERE') {
+        alert('Please configure your YouTube Data API Key on line 10 of app.js to fetch comments from real videos.\n\nSee README.md for instructions on how to get a free Google API key.');
         return;
       }
+    } else {
+      videoId = 'demo_mode_video';
     }
 
     resetRaffleState();
@@ -278,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Fetch standard metadata
   async function parseYouTubeUrl(videoId) {
-    const detailsUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&id=${videoId}&key=${state.apiKey}`;
+    const detailsUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&id=${videoId}&key=${YOUTUBE_API_KEY}`;
     const detailResponse = await fetch(detailsUrl);
     
     if (!detailResponse.ok) {
@@ -338,7 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `Loaded ${totalLoaded.toLocaleString()} of ${totalCommentsMeta.toLocaleString()} comments...`
       );
 
-      let commentsUrl = `https://www.googleapis.com/youtube/v3/commentThreads?part=snippet,replies&videoId=${videoId}&maxResults=100&key=${state.apiKey}`;
+      let commentsUrl = `https://www.googleapis.com/youtube/v3/commentThreads?part=snippet,replies&videoId=${videoId}&maxResults=100&key=${YOUTUBE_API_KEY}`;
       if (nextPageToken) {
         commentsUrl += `&pageToken=${nextPageToken}`;
       }
@@ -582,7 +561,7 @@ document.addEventListener('DOMContentLoaded', () => {
     rouletteContainer.style.transform = 'translateX(0px)';
     
     pickerStatusBadge.innerText = "Ready to pick";
-    pickerStatusBadge.className = "status-indicator-badge";
+    pickerStatusBadge.className = "status-indicator-badge ready";
     renderRoulettePlaceholder();
   }
 
@@ -808,6 +787,7 @@ document.addEventListener('DOMContentLoaded', () => {
     triggerConfettiShower();
   }
 
+  // Populate fields
   function populateSingleWinnerUI(winner) {
     winnerAvatar.src = winner.authorAvatar || 'https://api.dicebear.com/7.x/bottts/svg?seed=user';
     winnerName.innerText = winner.authorName;
